@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: gateway-outgoing-service
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: json_post
+              uri: http://localhost:9090
+              predicates:
+                - Path=/posts/**
+              filters:
+                #- TokenRelayTokenRelay=keycloak-service-client
+                - SecurityTokenRelay=keycloak-service-client,post-service
+
+            - id: json_todo
+              uri: http://localhost:9090
+              predicates:
+                - Path=/todos/**
+              filters:
+              #  - TokenRelay=keycloak-todo-service-client
+                - SecurityTokenRelay=keycloak-todo-service-client,todo-service
+
+            - id: books_graphql
+              uri: http://localhost:9090
+              predicates:
+                - Path=/books/**
+              filters:
+                - SecurityTokenRelay=keycloak-books-service-client,graphql-book-service
+
+  main:
+    allow-bean-definition-overriding: true
+
+server:
+  port: 9091
+  error:
+    include-stacktrace: always
+
+logging:
+  default-level: INFO
+  level:
+    org.springframework: ${logging.default-level}
+    org.springframework.security: ${logging.default-level}
+    org.springframework.boot.autoconfigure.security: ${logging.default-level}
+    com.nimbusds: ${logging.default-level}
+
+    # Logs généraux de Spring Cloud Gateway
+    org.springframework.cloud.gateway: ${logging.default-level}
+
+    # Logs de Spring Security OAuth2 Client (pour l'obtention et la gestion du token)
+    org.springframework.security.oauth2.client: ${logging.default-level}
+    org.springframework.security.oauth2: ${logging.default-level}
+
+    # Logs de l'intégration Spring Security avec WebFlux (pour le filtre)
+    org.springframework.security.web.server: ${logging.default-level}
+
+    # Logs du filtre TokenRelay spécifiquement
+    # Note: Le TokenRelay est une fabrique de filtre, le niveau de log est souvent dans gateway
+    # mais une spécification explicite peut aider à cibler.
+    # Le filtre TokenRelay est sous le package `org.springframework.cloud.gateway.filter.factory`
+    org.springframework.cloud.gateway.filter.factory.TokenRelayGatewayFilterFactory: ${logging.default-level}
+
+    # Si vous avez des problèmes avec la résolution des clés (private_key_jwt),
+    # les logs de Nimbus JOSE + JWT peuvent être utiles.
+    com.nimbusds.jose.jwk: ${logging.default-level}
+    com.nimbusds.jose.proc: ${logging.default-level}
+    com.nimbusds.oauth2.sdk: ${logging.default-level}
+    com.nimbusds.openid.connect.sdk: ${logging.default-level}
+
+    # Logs pour le WebClient, utilisé pour les appels vers le serveur d'autorisation
+    reactor.netty.http.client: ${logging.default-level} # Pour les requêtes HTTP de WebClient
+    reactor.netty.oauth2: ${logging.default-level} # Spécifique à OAuth2 dans Reactor Netty si utilisé
+    org.springframework.web.reactive.function.client: ${logging.default-level} # Pour les détails des requêtes WebClient

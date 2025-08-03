@@ -1,0 +1,39 @@
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak-service-client:
+            provider: keycloak
+            client-id: client001_private_key_jwt
+            authorization-grant-type: client_credentials
+            client-authentication-method: private_key_jwt
+            scope: READ_POST, READ_POSTS
+
+          keycloak-todo-service-client:
+            provider: keycloak
+            client-id: client001_private_key_jwt
+            authorization-grant-type: client_credentials
+            client-authentication-method: private_key_jwt
+            scope: READ_TODO
+
+          keycloak-books-service-client:
+            provider: keycloak
+            client-id: client001_private_key_jwt
+            authorization-grant-type: client_credentials
+            client-authentication-method: private_key_jwt
+            scope: BOOKS_READ_AUTHOR
+
+        provider:
+          keycloak:
+            issuer-uri: http://10.234.254.222:8080/realms/aws
+            #token-uri: http://10.234.254.222:8080/realms/aws/protocol/openid-connect/token
+
+# Propriétés de votre clé privée locale pour la signature JWT
+client:
+  jwt:
+    key-type: PKCS12
+    key-store: classpath:certs/client-keycloak.p12
+    key-store-password: change001
+    key-alias: client001_private_key_jwt # ex: my-keycloak-client-key
+    key-password: change001
